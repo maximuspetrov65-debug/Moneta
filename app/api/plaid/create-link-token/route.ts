@@ -8,31 +8,22 @@ export async function POST(req: Request) {
     const user = await requireUser(req);
 
     const response = await plaid.linkTokenCreate({
-      user: {
-        client_user_id: user.id,
-      },
+      user: { client_user_id: user.id },
       client_name: 'Moneta',
       products: [Products.Transactions],
       country_codes: ['US'],
       language: 'en',
-      transactions: {
-        days_requested: 90,
-      },
+      transactions: { days_requested: 90 },
     });
 
     return NextResponse.json({
       link_token: response.data.link_token,
     });
-  } catch (e: any) {
-    console.error(
-      'create link token:',
-      e?.response?.data || e?.message
-    );
+  } catch (error: any) {
+    console.error('Plaid error:', error?.response?.data || error?.message);
 
     return NextResponse.json(
-      {
-        error: 'Unable to create bank connection. Check Plaid credentials.',
-      },
+      { error: 'Unable to create bank connection.' },
       { status: 500 }
     );
   }
