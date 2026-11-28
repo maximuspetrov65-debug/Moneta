@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server';
-import { Products } from 'plaid/legacy';
+import { Products } from 'plaid';
 import { plaid, requireUser } from '@/lib/server';
 
 export async function POST(req: Request) {
@@ -8,12 +8,16 @@ export async function POST(req: Request) {
     const user = await requireUser(req);
 
     const response = await plaid.linkTokenCreate({
-      user: { client_user_id: user.id },
+      user: {
+        client_user_id: user.id,
+      },
       client_name: 'Moneta',
       products: [Products.Transactions],
       country_codes: ['US'],
       language: 'en',
-      transactions: { days_requested: 90 },
+      transactions: {
+        days_requested: 90,
+      },
     });
 
     return NextResponse.json({
@@ -27,8 +31,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       {
-        error:
-          'Unable to create bank connection. Check Plaid environment credentials.',
+        error: 'Unable to create bank connection. Check Plaid credentials.',
       },
       { status: 500 }
     );
